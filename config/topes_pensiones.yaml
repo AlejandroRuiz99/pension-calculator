@@ -1,0 +1,37 @@
+# Topes de pensión máxima y mínima para 2025
+# Basado en Real Decreto 35/2025
+
+# Tope máximo de pensión
+pension_maxima:
+  anual: 45746.40  # euros brutos
+  mensual: 3267.60  # euros brutos (14 pagas)
+  
+# Pensiones mínimas 2025 (14 pagas) - Valor estándar unificado
+pensiones_minimas:
+  # Con 65 años o más
+  sin_conyuge_65_mas: 12241.60            # euros anuales
+  
+  # Con menos de 65 años
+  sin_conyuge_menos_65: 11452.00          # euros anuales
+
+# Límites de ingresos para complemento a mínimos
+limites_ingresos_complemento:
+  general: 9193.00          # euros anuales
+
+# Incrementos por demora (jubilación demorada)
+demora:
+  incremento_anual: 4.0         # % por año de demora
+  incremento_44_5_años: 10.0    # % adicional si se tenían 44.5+ años cotizados
+
+# Jubilación parcial
+jubilacion_parcial:
+  reduccion_jornada_min: 25     # %
+  reduccion_jornada_max: 75     # % (85% hasta abril 2025)
+  reduccion_primer_año_anticipada: 33  # % máximo si se anticipa más de 2 años
+
+# Notas importantes
+notas:
+  - "Los topes se actualizan anualmente"
+  - "Complemento a mínimos sujeto a comprobación de ingresos"
+  - "Los importes son brutos antes de retenciones"
+  - "La pensión de gran invalidez incluye incremento del 50% por tercera persona" 

@@ -1,0 +1,27 @@
+# Requisitos mínimos de cotización según tipo de jubilación
+# Basado en Arts. 205, 207, 208, 215 LGSS
+
+# Requisitos generales
+general:
+  carencia_generica_minima: 15  # años mínimos para cualquier pensión
+  carencia_especifica_minima: 2  # años en los 15 inmediatamente anteriores
+
+# Requisitos específicos por tipo de jubilación
+por_tipo:
+  ordinaria: 15  # años efectivos
+  anticipada_involuntaria: 33  # años efectivos
+  anticipada_voluntaria: 35  # años efectivos
+  parcial_con_relevo: 33  # años efectivos
+  parcial_sin_relevo: 15  # igual que ordinaria
+  demorada: 15  # debe haber cumplido requisitos a edad ordinaria
+
+# Requisitos adicionales específicos
+requisitos_adicionales:
+
+  anticipada_voluntaria:
+    pension_minima_requerida: true  # debe superar mínima que correspondería a edad ordinaria
+    
+  parcial_con_relevo:
+    antigüedad_empresa_min: 6  # años
+    base_cotizacion_relevista_min: 65  # % de la media últimos 6 meses del parcial
+    mantenimiento_relevo_min: 24  # meses después de jubilación total 

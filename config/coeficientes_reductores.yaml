@@ -1,0 +1,59 @@
+# Coeficientes reductores para jubilación anticipada
+# Basado en configuración API vieja - valores exactos
+
+# Jubilación anticipada involuntaria
+# Porcentaje de reducción por mes según años cotizados
+anticipada_involuntaria:
+  menos_38_5_años:
+    1_mes: 0.63
+    12_meses: 7.50   # 1 año
+    24_meses: 15.00  # 2 años
+    48_meses: 30.00  # máximo 4 años anticipación
+    
+  entre_38_5_y_41_5_años:
+    1_mes: 0.58
+    12_meses: 7.00   # Valor exacto de API vieja
+    24_meses: 14.00  # Valor exacto de API vieja
+    48_meses: 28.00  # Valor exacto de API vieja
+    
+  entre_41_5_y_44_5_años:
+    1_mes: 0.36
+    12_meses: 6.36   # Valor exacto de API vieja
+    24_meses: 12.91  # Valor exacto de API vieja
+    48_meses: 26.00  # Valor exacto de API vieja
+    
+  mas_44_5_años:
+    1_mes: 0.00
+    12_meses: 5.22   # Valor exacto de API vieja
+    24_meses: 11.48  # Valor exacto de API vieja
+    48_meses: 24.00  # Valor exacto de API vieja
+
+# Jubilación anticipada voluntaria
+# Porcentaje de reducción por mes según años cotizados
+anticipada_voluntaria:
+  menos_38_5_años:
+    1_mes: 0.13
+    12_meses: 1.50  # 1 año - valor exacto API vieja
+    24_meses: 21.00  # máximo 2 años anticipación
+    
+  entre_38_5_y_41_5_años:
+    1_mes: 0.13
+    12_meses: 1.50  # 1 año - valor exacto API vieja
+    24_meses: 19.00  # 2 años - valor exacto API vieja
+    
+  entre_41_5_y_44_5_años:
+    1_mes: 0.13
+    12_meses: 1.50  # 1 año - valor exacto API vieja
+    24_meses: 17.00  # 2 años - valor exacto API vieja
+    
+  mas_44_5_años:
+    1_mes: 0.00
+    12_meses: 1.10  # 1 año - valor exacto API vieja
+    24_meses: 13.00  # 2 años - valor exacto API vieja
+
+# Notas importantes
+notas:
+  - "Los coeficientes se aplican mensualmente desde 2022"
+  - "Se aplican sobre la pensión calculada o sobre el tope máximo si procediera"
+  - "Los coeficientes son más favorables para carreras más largas"
+  - "La anticipación voluntaria penaliza más que la involuntaria" 

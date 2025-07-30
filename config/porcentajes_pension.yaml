@@ -1,0 +1,24 @@
+# Porcentajes de pensión según años cotizados
+# Basado en Art. 209 LGSS y Ley 21/2021
+
+# Regla definitiva a partir de 2027
+definitiva_2027:
+  base: 50  # % con 15 años
+  incremento_primeros_248_meses: 0.19  # % por mes adicional (meses 1-248)
+  incremento_ultimos_16_meses: 0.18  # % por mes adicional (meses 249-264)
+  maximo: 100  # % máximo (37 años cotizados)
+  años_para_maximo: 37
+
+# Reglas transitorias 2023-2026
+transitoria_2023_2026:
+  base: 50  # % con 15 años
+  incremento_meses_1_49: 0.21  # % por mes adicional (meses 1-49)
+  incremento_meses_50_258: 0.19  # % por mes adicional (meses 50-258)
+  maximo: 100  # % máximo
+  años_para_maximo: 36.5  # años y 6 meses
+
+# Notas importantes
+notas:
+  - "Solo se cuentan meses completos de cotización"
+  - "No se incluye proporcionalidad de pagas extras"
+  - "Máximo 1 año de servicio militar obligatorio computable" 
