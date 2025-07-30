@@ -29,7 +29,7 @@ class CalculationDemorada(CalculationRules):
         
         # R102: Aplicar incrementos por demora
         pension_incrementada, porcentaje_final = self.aplicar_incrementos_demora(
-            pension_teorica, meses_demora, anos_cotizados
+            pension_teorica, meses_demora, anos_cotizados, solicitud
         )
         
         self.reglas_aplicadas.append(f"R102-DEM: Jubilación demorada")

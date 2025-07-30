@@ -3,6 +3,8 @@ API FastAPI para el Simulador de Pensiones de Jubilación en España
 Sistema basado en reglas conforme a la normativa oficial
 """
 
+print("🚀 INICIANDO API CON NUEVOS COEFICIENTES - VERSION DEBUG")
+
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -13,6 +15,8 @@ import logging
 from models.pension_models import SolicitudPension, RespuestaSimulacion
 from engine.pension_rules import PensionRulesEngine
 from config.config_manager import config_manager
+
+print("📦 Módulos importados correctamente")
 
 # Configurar logging
 logging.basicConfig(level=logging.INFO)
@@ -122,6 +126,11 @@ async def simular_pension(
     - Lista de reglas aplicadas
     - Observaciones adicionales
     """
+    print(f"\n🔥 ENDPOINT EJECUTÁNDOSE - NUEVA VERSIÓN")
+    print(f"   - Tipo jubilación: {solicitud.tipo_jubilacion}")
+    print(f"   - Años cotizados: {solicitud.carencia_generica / 365:.2f}")
+    print(f"   - Fecha jubilación: {solicitud.fecha_jubilacion_deseada}")
+    
     try:
         logger.info(f"Iniciando simulación para {solicitud.tipo_jubilacion.value}")
         

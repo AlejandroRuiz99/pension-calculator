@@ -40,7 +40,7 @@ class CalculationAnticipada(CalculationRules):
         
         # Aplicar coeficientes reductores
         pension_reducida, porcentaje_final = self.aplicar_coeficientes_reductores(
-            pension_teorica, 'anticipada_involuntaria', meses_anticipacion, anos_cotizados
+            pension_teorica, 'involuntaria', meses_anticipacion, anos_cotizados
         )
         
         self.reglas_aplicadas.append(f"R101-INV: Jubilación anticipada involuntaria")
@@ -72,14 +72,14 @@ class CalculationAnticipada(CalculationRules):
         
         # Aplicar coeficientes reductores (más severos que involuntaria)
         pension_reducida, porcentaje_final = self.aplicar_coeficientes_reductores(
-            pension_teorica, 'anticipada_voluntaria', meses_anticipacion, anos_cotizados
+            pension_teorica, 'voluntaria', meses_anticipacion, anos_cotizados
         )
         
         self.reglas_aplicadas.append(f"R101-VOL: Jubilación anticipada voluntaria")
         self.reglas_aplicadas.append(f"R101-VOL: Meses de anticipación: {meses_anticipacion}")
         
         # Verificar que la pensión supera el mínimo exigido (R032)
-        if not self._verifica_pension_minima_voluntaria(pension_reducida, edad_jubilacion):
+        if not self._verifica_pension_minima_voluntaria(pension_reducida, edad_jubilacion, solicitud):
             self.observaciones.append("ADVERTENCIA: La pensión podría no superar el mínimo exigido para anticipada voluntaria")
         
         # Aplicar topes
@@ -101,63 +101,97 @@ class CalculationAnticipada(CalculationRules):
     def _calcular_meses_anticipacion(self, solicitud: SolicitudPension, edad_jubilacion: float) -> int:
         """Calcular el número de meses de anticipación respecto a la edad ordinaria"""
         
+        print(f"\n🔍 DEBUG: _calcular_meses_anticipacion")
+        print(f"   - fecha_nacimiento: {solicitud.fecha_nacimiento}")
+        print(f"   - fecha_jubilacion_deseada: {solicitud.fecha_jubilacion_deseada}")
+        print(f"   - edad_jubilacion calculada: {edad_jubilacion}")
+        
         # Obtener edad ordinaria teórica
         anos_cotizados = self._dias_a_anos(solicitud.carencia_generica)
         ano_jubilacion = solicitud.fecha_jubilacion_deseada.year
         
+        print(f"   - anos_cotizados: {anos_cotizados}")
+        print(f"   - ano_jubilacion: {ano_jubilacion}")
+        
         # Calcular edad ordinaria según año y cotización
         edad_ordinaria = self._obtener_edad_ordinaria_teorica(ano_jubilacion, anos_cotizados)
+        
+        print(f"   - edad_ordinaria calculada: {edad_ordinaria}")
         
         # Calcular diferencia en meses
         diferencia_anos = edad_ordinaria - edad_jubilacion
         meses_anticipacion = int(diferencia_anos * 12)
         
-        return max(0, meses_anticipacion)
+        print(f"   - diferencia_anos: {diferencia_anos}")
+        print(f"   - meses_anticipacion (antes max): {diferencia_anos * 12}")
+        print(f"   - meses_anticipacion (final): {meses_anticipacion}")
+        
+        resultado = max(0, meses_anticipacion)
+        print(f"   📊 RESULTADO: {resultado} meses de anticipación")
+        
+        return resultado
     
     def _obtener_edad_ordinaria_teorica(self, ano_jubilacion: int, anos_cotizados: float) -> float:
         """Obtener la edad ordinaria teórica según año y cotización"""
         
+        print(f"\n🔍 DEBUG: _obtener_edad_ordinaria_teorica")
+        print(f"   - ano_jubilacion: {ano_jubilacion}")
+        print(f"   - anos_cotizados: {anos_cotizados}")
+        
         if ano_jubilacion >= 2027:
             # A partir de 2027: 67 años o 65 con 38.5 años cotizados
             if anos_cotizados >= 38.5:
-                return 65.0
+                resultado = 65.0
+                print(f"   ✅ 2027+: 65 años (38.5+ años cotizados)")
             else:
-                return 67.0
+                resultado = 67.0
+                print(f"   ✅ 2027+: 67 años (<38.5 años cotizados)")
         elif ano_jubilacion == 2026:
             # 2026: 66 años 10 meses o 65 con 38 años 3 meses cotizados
             if anos_cotizados >= 38.25:  # 38 años 3 meses
-                return 65.0
+                resultado = 65.0
+                print(f"   ✅ 2026: 65 años (38.25+ años cotizados)")
             else:
-                return 66.833  # 66 años 10 meses
+                resultado = 66.833  # 66 años 10 meses
+                print(f"   ✅ 2026: 66.833 años (66 años 10 meses, <38.25 años cotizados)")
         elif ano_jubilacion == 2025:
             # 2025: 66 años 8 meses o 65 con 38 años 3 meses cotizados
             if anos_cotizados >= 38.25:  # 38 años 3 meses
-                return 65.0
+                resultado = 65.0
+                print(f"   ✅ 2025: 65 años (38.25+ años cotizados)")
             else:
-                return 66.667  # 66 años 8 meses
+                resultado = 66.667  # 66 años 8 meses
+                print(f"   ✅ 2025: 66.667 años (66 años 8 meses, <38.25 años cotizados)")
         elif ano_jubilacion == 2024:
             # 2024: 66 años 6 meses o 65 con 38 años 3 meses cotizados
             if anos_cotizados >= 38.25:  # 38 años 3 meses
-                return 65.0
+                resultado = 65.0
+                print(f"   ✅ 2024: 65 años (38.25+ años cotizados)")
             else:
-                return 66.5  # 66 años 6 meses
+                resultado = 66.5  # 66 años 6 meses
+                print(f"   ✅ 2024: 66.5 años (66 años 6 meses, <38.25 años cotizados)")
         else:
             # Antes de 2024: usar reglas anteriores (simplificado)
-            return 65.0
+            resultado = 65.0
+            print(f"   ✅ <2024: 65 años (reglas anteriores)")
+            
+        print(f"   📊 EDAD ORDINARIA: {resultado} años")
+        return resultado
     
-    def _verifica_pension_minima_voluntaria(self, pension_calculada: Decimal, edad_jubilacion: float) -> bool:
+    def _verifica_pension_minima_voluntaria(self, pension_calculada: Decimal, edad_jubilacion: float, solicitud: SolicitudPension) -> bool:
         """
         Verificar si la pensión supera el mínimo exigido para anticipada voluntaria
         Regla R032: La pensión debe superar la mínima que correspondería a edad ordinaria
         """
-        # Obtener pensión mínima aplicable
-        config_topes = self.config.get_topes_pensiones()
+        # Obtener pensión mínima aplicable para el año de jubilación
+        año_jubilacion = solicitud.fecha_jubilacion_deseada.year
+        config_topes = self.config.get_topes_pensiones(año_jubilacion)
         
         # Usar pensión mínima según edad (simplificado)
         if edad_jubilacion >= 65:
-            pension_minima_anual = config_topes['pensiones_minimas']['sin_conyuge_65_mas']
+            pension_minima_anual = config_topes['pensiones_minimas']['con_65_mas']
         else:
-            pension_minima_anual = config_topes['pensiones_minimas']['sin_conyuge_menos_65']
+            pension_minima_anual = config_topes['pensiones_minimas']['con_menos_65']
         
         pension_minima_mensual = Decimal(str(pension_minima_anual)) / 12
         

@@ -7,16 +7,16 @@ import requests
 import json
 
 def main():
-    # Datos para Jubilación Ordinaria
+    # Datos para Jubilación Anticipada Involuntaria - Caso de prueba
     payload = {
-        'fecha_nacimiento': '1962-03-12',
-        'fecha_jubilacion_deseada': '2029-03-12',  # 67 años exactos (edad ordinaria)
-        'sexo': 'F',
-        'carencia_generica': 8820,  # días cotizados (24.16 años - suficiente para ordinaria)
-        'carencia_especifica': 5400,  # días cotizados en últimos 15 años
-        'base_reguladora': '1051.00',
-        'tipo_jubilacion': 'ordinaria',
-        'otras_rentas_anuales': '0'
+        "fecha_nacimiento": "1960-12-21",
+            "fecha_jubilacion_deseada": "2025-03-21",
+            "sexo": "M",
+            "carencia_generica": 13264, 
+            "carencia_especifica": 5475,
+            "base_reguladora": 3101,
+            "tipo_jubilacion": "anticipada_involuntaria",
+            "otras_rentas_anuales": 0,
     }
 
     print("=== DATOS DE LA SOLICITUD ===")
@@ -26,8 +26,10 @@ def main():
     print(f"Carencia específica: {payload['carencia_especifica']} días")
     print(f"Base reguladora: {payload['base_reguladora']}€")
     print(f"Tipo: {payload['tipo_jubilacion']}")
-    print("✅ Cumple mínimo 15 años para jubilación ordinaria")
-    print("✅ Jubilación a edad ordinaria: 67 años exactos")
+    print("✅ Cumple mínimo 33 años para jubilación anticipada involuntaria")
+    print("✅ 36.34 años cotizados -> rango 'menos de 38.5 años'")
+    print("✅ Usando nueva configuración de coeficientes exactos")
+    print("🔍 Esperado: ~29 meses anticipación -> 18.13% reducción -> 81.87% final")
     print()
 
     try:

@@ -217,16 +217,18 @@ class PensionRulesEngine:
     
     def _obtener_topes_aplicables(self, solicitud: SolicitudPension, edad_jubilacion: float) -> Dict[str, Decimal]:
         """Obtener topes de pensión máxima y mínima aplicables"""
-        config_topes = self.config.get_topes_pensiones()
+        # Obtener año de jubilación
+        año_jubilacion = solicitud.fecha_jubilacion_deseada.year
+        config_topes = self.config.get_topes_pensiones(año_jubilacion)
         
         # Tope máximo (14 pagas anuales)
         pension_maxima = Decimal(str(config_topes['pension_maxima']['anual'])) / 14
         
         # Pensión mínima según edad (14 pagas anuales)
         if edad_jubilacion >= 65:
-            pension_minima_anual = config_topes['pensiones_minimas']['sin_conyuge_65_mas']
+            pension_minima_anual = config_topes['pensiones_minimas']['con_65_mas']
         else:
-            pension_minima_anual = config_topes['pensiones_minimas']['sin_conyuge_menos_65']
+            pension_minima_anual = config_topes['pensiones_minimas']['con_menos_65']
         
         pension_minima = Decimal(str(pension_minima_anual)) / 14
         
