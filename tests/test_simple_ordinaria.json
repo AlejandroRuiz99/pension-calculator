@@ -1,0 +1,12 @@
+{
+  "entrada": {
+    "fecha_nacimiento": "1958-03-01",
+    "fecha_jubilacion_deseada": "2024-03-01",
+    "sexo": "M",
+    "carencia_generica": 17921,
+    "carencia_especifica": 5480,
+    "base_reguladora": 1853.87,
+    "tipo_jubilacion": "ordinaria",
+    "otras_rentas_anuales": 0
+  }
+}

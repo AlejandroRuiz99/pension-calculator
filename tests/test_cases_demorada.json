@@ -1,0 +1,212 @@
+{
+  "cases": [
+    {
+      "nombre": "JD_001_Basico_68_Anos_1_Ano_Demora",
+      "descripcion": "Jubilación demorada 1 año después de la edad ordinaria",
+      "entrada": {
+        "fecha_nacimiento": "1959-03-15",
+        "fecha_jubilacion_deseada": "2028-03-15",
+        "sexo": "M",
+        "carencia_generica": 14600,
+        "carencia_especifica": 8395,
+        "base_reguladora": 2800.00,
+        "tipo_jubilacion": "demorada",
+        "otras_rentas_anuales": 0,
+        "datos_demorada": {
+          "meses_retraso": 12,
+          "opcion_incremento": "porcentual"
+        }
+      },
+      "esperado": {
+        "porcentaje_aplicado": 100.0,
+        "porcentaje_anticipada": 104.0,
+        "pension_final": 2912.00,
+        "observaciones": "1 año de demora = +4% incremento",
+        "espera_error": false
+      },
+      "activo": true
+    },
+    {
+      "nombre": "JD_002_Demora_2_Anos_Sin_Bonus_Cotizacion",
+      "descripcion": "Jubilación demorada 2 años sin bonus por cotización (<44.5 años)",
+      "entrada": {
+        "fecha_nacimiento": "1958-06-10",
+        "fecha_jubilacion_deseada": "2028-06-10",
+        "sexo": "F",
+        "carencia_generica": 13140,
+        "carencia_especifica": 7665,
+        "base_reguladora": 2200.50,
+        "tipo_jubilacion": "demorada",
+        "otras_rentas_anuales": 0,
+        "datos_demorada": {
+          "meses_retraso": 24,
+          "opcion_incremento": "porcentual"
+        }
+      },
+      "esperado": {
+        "porcentaje_aplicado": 100.0,
+        "porcentaje_anticipada": 108.0,
+        "pension_final": 2376.54,
+        "observaciones": "2 años de demora = +8% incremento (sin bonus por cotización)",
+        "espera_error": false
+      },
+      "activo": true
+    },
+    {
+      "nombre": "JD_003_Demora_1_Ano_Con_Bonus_Cotizacion",
+      "descripcion": "Jubilación demorada 1 año con bonus por cotización (≥44.5 años)",
+      "entrada": {
+        "fecha_nacimiento": "1959-08-20",
+        "fecha_jubilacion_deseada": "2027-08-20",
+        "sexo": "M",
+        "carencia_generica": 16425,
+        "carencia_especifica": 9855,
+        "base_reguladora": 3400.75,
+        "tipo_jubilacion": "demorada",
+        "otras_rentas_anuales": 0,
+        "datos_demorada": {
+          "meses_retraso": 12,
+          "opcion_incremento": "porcentual"
+        }
+      },
+      "esperado": {
+        "porcentaje_aplicado": 100.0,
+        "porcentaje_anticipada": 114.0,
+        "pension_final": 3399.61,
+        "observaciones": "1 año de demora con ≥44.5 años cotizados = +4% base + 10% bonus = +14%",
+        "espera_error": false
+      },
+      "activo": true
+    },
+    {
+      "nombre": "JD_004_Demora_3_Anos_Con_Bonus",
+      "descripcion": "Jubilación demorada 3 años con bonus por cotización",
+      "entrada": {
+        "fecha_nacimiento": "1957-12-01",
+        "fecha_jubilacion_deseada": "2028-12-01",
+        "sexo": "F",
+        "carencia_generica": 17155,
+        "carencia_especifica": 10585,
+        "base_reguladora": 2950.25,
+        "tipo_jubilacion": "demorada",
+        "otras_rentas_anuales": 0,
+        "datos_demorada": {
+          "meses_retraso": 36,
+          "opcion_incremento": "porcentual"
+        }
+      },
+      "esperado": {
+        "porcentaje_aplicado": 100.0,
+        "porcentaje_anticipada": 122.0,
+        "pension_final": 3601.31,
+        "observaciones": "3 años de demora con ≥44.5 años cotizados = +12% base + 10% bonus = +22%",
+        "espera_error": false
+      },
+      "activo": true
+    },
+    {
+      "nombre": "JD_005_ERROR_No_Requisitos_Edad_Ordinaria",
+      "descripcion": "CASO ERROR: No cumplía requisitos en edad ordinaria",
+      "entrada": {
+        "fecha_nacimiento": "1960-04-15",
+        "fecha_jubilacion_deseada": "2030-04-15",
+        "sexo": "M",
+        "carencia_generica": 5110,
+        "carencia_especifica": 1825,
+        "base_reguladora": 1800.00,
+        "tipo_jubilacion": "demorada",
+        "otras_rentas_anuales": 0,
+        "datos_demorada": {
+          "meses_retraso": 12,
+          "opcion_incremento": "porcentual"
+        }
+      },
+      "esperado": {
+        "porcentaje_aplicado": 0.0,
+        "porcentaje_anticipada": 0.0,
+        "pension_final": 0.0,
+        "observaciones": "Error esperado: no cumplía carencia mínima en edad ordinaria",
+        "espera_error": true
+      },
+      "activo": true
+    },
+    {
+      "nombre": "JD_006_ERROR_Edad_No_Superior_Ordinaria",
+      "descripcion": "CASO ERROR: Edad no superior a la ordinaria",
+      "entrada": {
+        "fecha_nacimiento": "1962-07-10",
+        "fecha_jubilacion_deseada": "2027-07-10",
+        "sexo": "F",
+        "carencia_generica": 13870,
+        "carencia_especifica": 7300,
+        "base_reguladora": 2400.00,
+        "tipo_jubilacion": "demorada",
+        "otras_rentas_anuales": 0,
+        "datos_demorada": {
+          "meses_retraso": 1,
+          "opcion_incremento": "porcentual"
+        }
+      },
+      "esperado": {
+        "porcentaje_aplicado": 0.0,
+        "porcentaje_anticipada": 0.0,
+        "pension_final": 0.0,
+        "observaciones": "Error esperado: edad de jubilación no superior a la ordinaria",
+        "espera_error": true
+      },
+      "activo": true
+    },
+    {
+      "nombre": "JD_007_Demora_Maxima_5_Anos",
+      "descripcion": "Jubilación demorada con demora máxima (5 años)",
+      "entrada": {
+        "fecha_nacimiento": "1957-05-30",
+        "fecha_jubilacion_deseada": "2030-05-30",
+        "sexo": "M",
+        "carencia_generica": 18250,
+        "carencia_especifica": 11680,
+        "base_reguladora": 3100.00,
+        "tipo_jubilacion": "demorada",
+        "otras_rentas_anuales": 0,
+        "datos_demorada": {
+          "meses_retraso": 60,
+          "opcion_incremento": "porcentual"
+        }
+      },
+      "esperado": {
+        "porcentaje_aplicado": 100.0,
+        "porcentaje_anticipada": 130.0,
+        "pension_final": 3607.69,
+        "observaciones": "5 años de demora = +20% base + 10% bonus = +30%, limitado por tope máximo",
+        "espera_error": false
+      },
+      "activo": true
+    },
+    {
+      "nombre": "JD_008_Tanto_Alzado_2_Anos",
+      "descripcion": "Jubilación demorada con opción tanto alzado",
+      "entrada": {
+        "fecha_nacimiento": "1959-11-15",
+        "fecha_jubilacion_deseada": "2028-11-15",
+        "sexo": "F",
+        "carencia_generica": 15695,
+        "carencia_especifica": 8760,
+        "base_reguladora": 2650.80,
+        "tipo_jubilacion": "demorada",
+        "otras_rentas_anuales": 0,
+        "datos_demorada": {
+          "meses_retraso": 24,
+          "opcion_incremento": "tanto_alzado"
+        }
+      },
+      "esperado": {
+        "porcentaje_aplicado": 100.0,
+        "porcentaje_anticipada": 100.0,
+        "pension_final": 2650.80,
+        "observaciones": "Demora con tanto alzado - pensión normal más pago único",
+        "espera_error": false
+      },
+      "activo": true
+    }
+  ]
+}

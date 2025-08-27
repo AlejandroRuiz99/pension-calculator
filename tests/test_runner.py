@@ -8,6 +8,8 @@ Valida resultados con tolerancias configurables y manejo de errores exhaustivo.
 """
 
 import sys
+import argparse
+import os
 import requests
 import json
 from datetime import datetime
@@ -547,30 +549,163 @@ class TestRunner:
 # FUNCIÓN PRINCIPAL
 # ============================================================================
 
-def main():
-    """Función principal del runner"""
+def _ruta_json_por_suite(suite: str) -> str:
+    """Devuelve la ruta por defecto del JSON para una suite dada"""
+    suites_disponibles = {
+        "anticipada_voluntaria": "test_cases_anticipada_voluntaria.json",
+        "anticipada_involuntaria": "test_cases_anticipada_involuntaria.json",
+        "ordinaria": "test_cases_ordinaria.json",
+        "demorada": "test_cases_demorada.json",
+        "parcial": "test_cases_parcial.json"
+    }
+    
+    if suite in suites_disponibles:
+        return os.path.join(os.path.dirname(__file__), suites_disponibles[suite])
+    return ""
+
+
+def _cargar_cases_desde_json(path: str) -> list:
+    """Carga casos de test desde un archivo JSON y devuelve lista de TestCase"""
     try:
-        # Importar test cases
-        from test_cases_anticipada_voluntaria import test_cases_anticipada_voluntaria
-        
-        # Configurar runner
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        items = data.get("cases", data) if isinstance(data, dict) else data
+        casos = []
+        for item in items:
+            esperado = item.get("esperado", {})
+            tc = TestCase(
+                nombre=item.get("nombre", "sin_nombre"),
+                descripcion=item.get("descripcion", ""),
+                entrada=item.get("entrada", {}),
+                esperado=ResultadoEsperadoTest(
+                    porcentaje_aplicado=esperado.get("porcentaje_aplicado", 0.0),
+                    pension_final=esperado.get("pension_final", 0.0),
+                    porcentaje_anticipada=esperado.get("porcentaje_anticipada", 100.0),
+                    observaciones=esperado.get("observaciones", ""),
+                    espera_error=esperado.get("espera_error", False),
+                ),
+                activo=item.get("activo", True),
+            )
+            casos.append(tc)
+        return casos
+    except Exception as e:
+        Logger.error(f"Error cargando JSON de test cases: {e}")
+        return []
+
+def main():
+    """Función principal del runner unificado"""
+    parser = argparse.ArgumentParser(description="Runner de tests del simulador de pensiones")
+    parser.add_argument(
+        "--suite",
+        choices=["anticipada_voluntaria", "anticipada_involuntaria", "ordinaria", "demorada", "parcial", "todas"],
+        default="anticipada_voluntaria",
+        help="Selecciona la suite a ejecutar"
+    )
+    # Flags de compatibilidad rápida
+    parser.add_argument("--anticipada_voluntaria", action="store_true", help="Alias de --suite anticipada_voluntaria")
+    parser.add_argument("--anticipada_involuntaria", action="store_true", help="Alias de --suite anticipada_involuntaria")
+    parser.add_argument("--ordinaria", action="store_true", help="Alias de --suite ordinaria")
+    parser.add_argument("--demorada", action="store_true", help="Alias de --suite demorada")
+    parser.add_argument("--parcial", action="store_true", help="Alias de --suite parcial")
+    parser.add_argument("--json", action="store_true", help="Leer los test cases desde JSON (por defecto)")
+    parser.add_argument("--json_path", type=str, help="Ruta a un archivo JSON específico con test cases")
+    args = parser.parse_args()
+
+    # Resolver alias
+    if args.anticipada_voluntaria:
+        args.suite = "anticipada_voluntaria"
+    if args.anticipada_involuntaria:
+        args.suite = "anticipada_involuntaria"
+    if args.ordinaria:
+        args.suite = "ordinaria"
+    if args.demorada:
+        args.suite = "demorada"
+    if args.parcial:
+        args.suite = "parcial"
+
+    try:
         runner = TestRunner()
-        
-        # Ejecutar suite de tests
-        resumen = runner.ejecutar_suite(
-            test_cases_anticipada_voluntaria, 
-            "JUBILACIÓN ANTICIPADA VOLUNTARIA"
-        )
-        
-        # Código de salida basado en resultados
-        if resumen.fallidos > 0 or resumen.errores > 0:
-            sys.exit(1)
-        else:
-            sys.exit(0)
+
+        # Forzar modo JSON por defecto
+        use_json = True
+
+        if args.suite == "anticipada_voluntaria":
+            path = args.json_path or _ruta_json_por_suite("anticipada_voluntaria")
+            casos = _cargar_cases_desde_json(path)
+            if not casos:
+                Logger.error("No hay casos JSON cargados. ¿Ruta correcta?")
+                sys.exit(1)
+            resumen = runner.ejecutar_suite(casos, "JUBILACIÓN ANTICIPADA VOLUNTARIA (JSON)")
+            exit_code = 1 if (resumen.fallidos > 0 or resumen.errores > 0) else 0
+            sys.exit(exit_code)
+
+        elif args.suite == "anticipada_involuntaria":
+            path = args.json_path or _ruta_json_por_suite("anticipada_involuntaria")
+            casos = _cargar_cases_desde_json(path)
+            if not casos:
+                Logger.error("No hay casos JSON cargados. ¿Ruta correcta?")
+                sys.exit(1)
+            resumen = runner.ejecutar_suite(casos, "JUBILACIÓN ANTICIPADA INVOLUNTARIA (JSON)")
+            exit_code = 1 if (resumen.fallidos > 0 or resumen.errores > 0) else 0
+            sys.exit(exit_code)
+
+        elif args.suite == "ordinaria":
+            path = args.json_path or _ruta_json_por_suite("ordinaria")
+            casos = _cargar_cases_desde_json(path)
+            if not casos:
+                Logger.error("No hay casos JSON cargados. ¿Ruta correcta?")
+                sys.exit(1)
+            resumen = runner.ejecutar_suite(casos, "JUBILACIÓN ORDINARIA (JSON)")
+            exit_code = 1 if (resumen.fallidos > 0 or resumen.errores > 0) else 0
+            sys.exit(exit_code)
+
+        elif args.suite == "demorada":
+            path = args.json_path or _ruta_json_por_suite("demorada")
+            casos = _cargar_cases_desde_json(path)
+            if not casos:
+                Logger.error("No hay casos JSON cargados. ¿Ruta correcta?")
+                sys.exit(1)
+            resumen = runner.ejecutar_suite(casos, "JUBILACIÓN DEMORADA (JSON)")
+            exit_code = 1 if (resumen.fallidos > 0 or resumen.errores > 0) else 0
+            sys.exit(exit_code)
+
+        elif args.suite == "parcial":
+            path = args.json_path or _ruta_json_por_suite("parcial")
+            casos = _cargar_cases_desde_json(path)
+            if not casos:
+                Logger.error("No hay casos JSON cargados. ¿Ruta correcta?")
+                sys.exit(1)
+            resumen = runner.ejecutar_suite(casos, "JUBILACIÓN PARCIAL (JSON)")
+            exit_code = 1 if (resumen.fallidos > 0 or resumen.errores > 0) else 0
+            sys.exit(exit_code)
+
+        elif args.suite == "todas":
+            exit_code_total = 0
+            suites_todas = [
+                ("anticipada_voluntaria", "JUBILACIÓN ANTICIPADA VOLUNTARIA"),
+                ("anticipada_involuntaria", "JUBILACIÓN ANTICIPADA INVOLUNTARIA"),
+                ("ordinaria", "JUBILACIÓN ORDINARIA"),
+                ("demorada", "JUBILACIÓN DEMORADA"),
+                ("parcial", "JUBILACIÓN PARCIAL")
+            ]
             
+            for suite_nombre, suite_titulo in suites_todas:
+                path = _ruta_json_por_suite(suite_nombre)
+                casos = _cargar_cases_desde_json(path)
+                if not casos:
+                    Logger.error(f"No hay casos JSON para {suite_titulo}. ¿Archivo {path} existe?")
+                    exit_code_total = 1
+                    continue
+                
+                resumen = runner.ejecutar_suite(casos, f"{suite_titulo} (JSON)")
+                if resumen.fallidos > 0 or resumen.errores > 0:
+                    exit_code_total = 1
+
+            sys.exit(exit_code_total)
+
     except ImportError as e:
         Logger.error(f"Error importando test cases: {e}")
-        Logger.error("Asegúrate de que el archivo test_cases_anticipada_voluntaria.py existe en la carpeta tests")
+        Logger.error("Asegúrate de que los archivos de test existen en la carpeta tests")
         sys.exit(1)
     except Exception as e:
         Logger.error(f"Error inesperado: {e}")

@@ -1,0 +1,180 @@
+{
+  "cases": [
+    {
+      "nombre": "JO_001_Basico_65_Anos_38_Cotizados",
+      "descripcion": "Jubilación ordinaria básica a los 65 años con 38 años cotizados",
+      "entrada": {
+        "fecha_nacimiento": "1959-06-15",
+        "fecha_jubilacion_deseada": "2024-06-15",
+        "sexo": "M",
+        "carencia_generica": 13870,
+        "carencia_especifica": 7300,
+        "base_reguladora": 2400.50,
+        "tipo_jubilacion": "ordinaria",
+        "otras_rentas_anuales": 0
+      },
+      "esperado": {
+        "porcentaje_aplicado": 100.0,
+        "porcentaje_anticipada": 100.0,
+        "pension_final": 2400.50,
+        "observaciones": "Jubilación ordinaria con 100% de la base reguladora",
+        "espera_error": false
+      },
+      "activo": true
+    },
+    {
+      "nombre": "JO_002_Limite_Minimo_15_Anos",
+      "descripcion": "Jubilación ordinaria con carencia mínima de 15 años",
+      "entrada": {
+        "fecha_nacimiento": "1957-03-01",
+        "fecha_jubilacion_deseada": "2024-03-01",
+        "sexo": "F",
+        "carencia_generica": 5475,
+        "carencia_especifica": 2190,
+        "base_reguladora": 1500.00,
+        "tipo_jubilacion": "ordinaria",
+        "otras_rentas_anuales": 0
+      },
+      "esperado": {
+        "porcentaje_aplicado": 50.0,
+        "porcentaje_anticipada": 100.0,
+        "pension_final": 750.00,
+        "observaciones": "Con 15 años cotizados se aplica el 50% de la base reguladora",
+        "espera_error": false
+      },
+      "activo": true
+    },
+    {
+      "nombre": "JO_003_Maximo_37_Anos_2027",
+      "descripcion": "Jubilación ordinaria en 2027 con máximo porcentaje (37 años)",
+      "entrada": {
+        "fecha_nacimiento": "1962-05-10",
+        "fecha_jubilacion_deseada": "2027-05-10",
+        "sexo": "M",
+        "carencia_generica": 13505,
+        "carencia_especifica": 8030,
+        "base_reguladora": 3200.75,
+        "tipo_jubilacion": "ordinaria",
+        "otras_rentas_anuales": 0
+      },
+      "esperado": {
+        "porcentaje_aplicado": 100.0,
+        "porcentaje_anticipada": 100.0,
+        "pension_final": 3200.75,
+        "observaciones": "37 años cotizados = 100% desde 2027",
+        "espera_error": false
+      },
+      "activo": true
+    },
+    {
+      "nombre": "JO_004_ERROR_Carencia_Insuficiente",
+      "descripcion": "CASO ERROR: Carencia genérica insuficiente (<15 años)",
+      "entrada": {
+        "fecha_nacimiento": "1960-08-20",
+        "fecha_jubilacion_deseada": "2025-08-20",
+        "sexo": "F",
+        "carencia_generica": 5110,
+        "carencia_especifica": 1825,
+        "base_reguladora": 1800.00,
+        "tipo_jubilacion": "ordinaria",
+        "otras_rentas_anuales": 0
+      },
+      "esperado": {
+        "porcentaje_aplicado": 0.0,
+        "porcentaje_anticipada": 0.0,
+        "pension_final": 0.0,
+        "observaciones": "Error esperado: carencia genérica insuficiente (14 años < 15 años)",
+        "espera_error": true
+      },
+      "activo": true
+    },
+    {
+      "nombre": "JO_005_ERROR_Carencia_Especifica_Insuficiente",
+      "descripcion": "CASO ERROR: Carencia específica insuficiente (<2 años)",
+      "entrada": {
+        "fecha_nacimiento": "1958-12-01",
+        "fecha_jubilacion_deseada": "2024-12-01",
+        "sexo": "M",
+        "carencia_generica": 7300,
+        "carencia_especifica": 365,
+        "base_reguladora": 2000.00,
+        "tipo_jubilacion": "ordinaria",
+        "otras_rentas_anuales": 0
+      },
+      "esperado": {
+        "porcentaje_aplicado": 0.0,
+        "porcentaje_anticipada": 0.0,
+        "pension_final": 0.0,
+        "observaciones": "Error esperado: carencia específica insuficiente (1 año < 2 años)",
+        "espera_error": true
+      },
+      "activo": true
+    },
+    {
+      "nombre": "JO_006_Edad_67_Sin_Suficientes_Cotizados",
+      "descripcion": "Jubilación a los 67 años sin suficientes años para reducir edad",
+      "entrada": {
+        "fecha_nacimiento": "1960-04-15",
+        "fecha_jubilacion_deseada": "2027-04-15",
+        "sexo": "F",
+        "carencia_generica": 10950,
+        "carencia_especifica": 4745,
+        "base_reguladora": 2200.30,
+        "tipo_jubilacion": "ordinaria",
+        "otras_rentas_anuales": 0
+      },
+      "esperado": {
+        "porcentaje_aplicado": 95.0,
+        "porcentaje_anticipada": 100.0,
+        "pension_final": 2090.29,
+        "observaciones": "30 años cotizados = 95% de la base reguladora",
+        "espera_error": false
+      },
+      "activo": true
+    },
+    {
+      "nombre": "JO_007_Tope_Maximo_Pension",
+      "descripcion": "Jubilación con base reguladora que supera el tope máximo",
+      "entrada": {
+        "fecha_nacimiento": "1959-09-30",
+        "fecha_jubilacion_deseada": "2024-09-30",
+        "sexo": "M",
+        "carencia_generica": 14600,
+        "carencia_especifica": 9125,
+        "base_reguladora": 4500.00,
+        "tipo_jubilacion": "ordinaria",
+        "otras_rentas_anuales": 0
+      },
+      "esperado": {
+        "porcentaje_aplicado": 100.0,
+        "porcentaje_anticipada": 100.0,
+        "pension_final": 3175.04,
+        "observaciones": "Pensión limitada por tope máximo",
+        "espera_error": false
+      },
+      "activo": true
+    },
+    {
+      "nombre": "JO_008_Complemento_Minimos",
+      "descripcion": "Jubilación con pensión baja que requiere complemento a mínimos",
+      "entrada": {
+        "fecha_nacimiento": "1958-01-10",
+        "fecha_jubilacion_deseada": "2024-01-10",
+        "sexo": "F",
+        "carencia_generica": 6205,
+        "carencia_especifica": 2555,
+        "base_reguladora": 800.00,
+        "tipo_jubilacion": "ordinaria",
+        "otras_rentas_anuales": 0
+      },
+      "esperado": {
+        "porcentaje_aplicado": 53.0,
+        "porcentaje_anticipada": 100.0,
+        "pension_final": 868.07,
+        "observaciones": "Pensión complementada hasta el mínimo por edad (≥65 años)",
+        "espera_error": false
+      },
+      "activo": true
+    }
+  ]
+}

@@ -56,6 +56,34 @@ class ValidationParcial:
                 ))
             else:
                 self.reglas_aplicadas.append(f"R041: Carencia válida para parcial con relevo ({anos_cotizados:.1f} años ≥ 33 años)")
+
+            # R041 adicionales: antigüedad 6 años, base relevista ≥65%, mantenimiento relevo ≥24 meses
+            if (datos.antiguedad_empresa_anios or 0) < 6:
+                errores.append(ErrorValidacion(
+                    codigo="E041",
+                    mensaje=f"Antigüedad insuficiente en la empresa: {datos.antiguedad_empresa_anios} años (mínimo 6)",
+                    regla_aplicada="R041"
+                ))
+            else:
+                self.reglas_aplicadas.append("R041: Antigüedad mínima de 6 años acreditada")
+
+            if (datos.base_cotizacion_relevista_pct or 0) < 65:
+                errores.append(ErrorValidacion(
+                    codigo="E041",
+                    mensaje=f"Base del relevista insuficiente: {datos.base_cotizacion_relevista_pct}% (mínimo 65%)",
+                    regla_aplicada="R041"
+                ))
+            else:
+                self.reglas_aplicadas.append("R041: Base del relevista ≥65% acreditada")
+
+            if (datos.mantenimiento_relevo_meses or 0) < 24:
+                errores.append(ErrorValidacion(
+                    codigo="E041",
+                    mensaje=f"Mantenimiento del contrato de relevo insuficiente: {datos.mantenimiento_relevo_meses} meses (mínimo 24)",
+                    regla_aplicada="R041"
+                ))
+            else:
+                self.reglas_aplicadas.append("R041: Mantenimiento del relevo ≥24 meses acreditado")
         else:
             # Sin relevo: solo a edad ordinaria
             config_edades = self.config.get_edades_jubilacion()
@@ -71,6 +99,25 @@ class ValidationParcial:
             else:
                 self.reglas_aplicadas.append(f"R040: Edad válida para parcial sin relevo ({edad_jubilacion:.1f} años ≥ {edad_ordinaria:.1f} años)")
         
+        # R043: si la anticipación > 24 meses, el primer año la reducción máxima es 33%
+        # Aquí validamos que si el solicitante pretende reducción >33% y la anticipación supera 24 meses, marcar error
+        try:
+            config_edades = self.config.get_edades_jubilacion()
+            ano_jubilacion = solicitud.fecha_jubilacion_deseada.year
+            edad_ordinaria = self._obtener_edad_ordinaria(ano_jubilacion, anos_cotizados, config_edades)
+            edad_actual = self._calcular_edad_jubilacion(solicitud.fecha_nacimiento, solicitud.fecha_jubilacion_deseada)
+            anticipacion_meses = int(max(0.0, (edad_ordinaria - edad_actual) * 12))
+            if anticipacion_meses > 24 and datos.porcentaje_reduccion_jornada > 33:
+                errores.append(ErrorValidacion(
+                    codigo="E043",
+                    mensaje=f"Reducción de jornada superior al 33% en primer año con anticipación >24 meses ({datos.porcentaje_reduccion_jornada}%)",
+                    regla_aplicada="R043"
+                ))
+            elif anticipacion_meses > 24:
+                self.reglas_aplicadas.append("R043: Limitación primer año 33% cumplida")
+        except Exception:
+            pass
+
         return errores
     
     def _obtener_edad_ordinaria(self, ano_jubilacion: int, anos_cotizados: float, config_edades: dict) -> float:

@@ -1,0 +1,236 @@
+{
+  "cases": [
+    {
+      "nombre": "JP_001_Edad_Ordinaria_Sin_Relevo",
+      "descripcion": "Jubilación parcial a edad ordinaria sin relevo",
+      "entrada": {
+        "fecha_nacimiento": "1958-05-15",
+        "fecha_jubilacion_deseada": "2024-11-15",
+        "sexo": "M",
+        "carencia_generica": 13870,
+        "carencia_especifica": 7300,
+        "base_reguladora": 2400.50,
+        "tipo_jubilacion": "parcial",
+        "otras_rentas_anuales": 0,
+        "datos_parcial": {
+          "porcentaje_reduccion_jornada": 50.0,
+          "contrato_relevo": false,
+          "salario_compatible": 1200.25,
+          "antiguedad_empresa_anios": 8.0
+        }
+      },
+      "esperado": {
+        "porcentaje_aplicado": 100.0,
+        "porcentaje_anticipada": 100.0,
+        "pension_final": 1200.25,
+        "observaciones": "Jubilación parcial 50% a edad ordinaria sin reducción",
+        "espera_error": false
+      },
+      "activo": true
+    },
+    {
+      "nombre": "JP_002_Con_Relevo_62_Anos",
+      "descripcion": "Jubilación parcial con contrato de relevo a los 62 años",
+      "entrada": {
+        "fecha_nacimiento": "1962-03-10",
+        "fecha_jubilacion_deseada": "2024-03-10",
+        "sexo": "F",
+        "carencia_generica": 15330,
+        "carencia_especifica": 8395,
+        "base_reguladora": 2800.75,
+        "tipo_jubilacion": "parcial",
+        "otras_rentas_anuales": 0,
+        "datos_parcial": {
+          "porcentaje_reduccion_jornada": 33.0,
+          "contrato_relevo": true,
+          "salario_compatible": 700.19,
+          "antiguedad_empresa_anios": 10.0,
+          "base_cotizacion_relevista_pct": 70.0,
+          "mantenimiento_relevo_meses": 24
+        }
+      },
+      "esperado": {
+        "porcentaje_aplicado": 100.0,
+        "porcentaje_anticipada": 84.0,
+        "pension_final": 924.25,
+        "observaciones": "Jubilación parcial 25% con relevo y reducción por anticipación",
+        "espera_error": false
+      },
+      "activo": true
+    },
+    {
+      "nombre": "JP_003_ERROR_Anticipacion_Excesiva",
+      "descripcion": "CASO ERROR: Anticipación excesiva sin relevo (>24 meses)",
+      "entrada": {
+        "fecha_nacimiento": "1963-08-20",
+        "fecha_jubilacion_deseada": "2024-08-20",
+        "sexo": "M",
+        "carencia_generica": 14235,
+        "carencia_especifica": 6935,
+        "base_reguladora": 2200.00,
+        "tipo_jubilacion": "parcial",
+        "otras_rentas_anuales": 0,
+        "datos_parcial": {
+          "porcentaje_reduccion_jornada": 60.0,
+          "contrato_relevo": false,
+          "salario_compatible": 880.00,
+          "antiguedad_empresa_anios": 7.0
+        }
+      },
+      "esperado": {
+        "porcentaje_aplicado": 0.0,
+        "porcentaje_anticipada": 0.0,
+        "pension_final": 0.0,
+        "observaciones": "Error esperado: anticipación excesiva sin relevo (36 meses > 24 meses)",
+        "espera_error": true
+      },
+      "activo": true
+    },
+    {
+      "nombre": "JP_004_Con_Relevo_Anticipacion_35_Meses",
+      "descripcion": "Jubilación parcial con relevo y anticipación de 35 meses",
+      "entrada": {
+        "fecha_nacimiento": "1963-02-15",
+        "fecha_jubilacion_deseada": "2024-02-15",
+        "sexo": "F",
+        "carencia_generica": 16425,
+        "carencia_especifica": 9125,
+        "base_reguladora": 3200.40,
+        "tipo_jubilacion": "parcial",
+        "otras_rentas_anuales": 0,
+        "datos_parcial": {
+          "porcentaje_reduccion_jornada": 33.0,
+          "contrato_relevo": true,
+          "salario_compatible": 2144.27,
+          "antiguedad_empresa_anios": 12.0,
+          "base_cotizacion_relevista_pct": 75.0,
+          "mantenimiento_relevo_meses": 30
+        }
+      },
+      "esperado": {
+        "porcentaje_aplicado": 100.0,
+        "porcentaje_anticipada": 79.0,
+        "pension_final": 1264.16,
+        "observaciones": "Jubilación parcial 50% con relevo, anticipación de 35 meses",
+        "espera_error": false
+      },
+      "activo": true
+    },
+    {
+      "nombre": "JP_005_ERROR_Carencia_Insuficiente",
+      "descripcion": "CASO ERROR: Carencia genérica insuficiente para parcial",
+      "entrada": {
+        "fecha_nacimiento": "1960-12-01",
+        "fecha_jubilacion_deseada": "2024-12-01",
+        "sexo": "M",
+        "carencia_generica": 10950,
+        "carencia_especifica": 5475,
+        "base_reguladora": 1800.00,
+        "tipo_jubilacion": "parcial",
+        "otras_rentas_anuales": 0,
+        "datos_parcial": {
+          "porcentaje_reduccion_jornada": 50.0,
+          "contrato_relevo": false,
+          "salario_compatible": 900.00,
+          "antiguedad_empresa_anios": 8.0
+        }
+      },
+      "esperado": {
+        "porcentaje_aplicado": 0.0,
+        "porcentaje_anticipada": 0.0,
+        "pension_final": 0.0,
+        "observaciones": "Error esperado: carencia insuficiente para jubilación parcial (30 años < 33 años)",
+        "espera_error": true
+      },
+      "activo": true
+    },
+    {
+      "nombre": "JP_006_Con_Relevo_Reduccion_Limitada",
+      "descripcion": "Jubilación parcial con relevo y limitación de reducción",
+      "entrada": {
+        "fecha_nacimiento": "1962-09-30",
+        "fecha_jubilacion_deseada": "2024-09-30",
+        "sexo": "F",
+        "carencia_generica": 13505,
+        "carencia_especifica": 7665,
+        "base_reguladora": 2600.80,
+        "tipo_jubilacion": "parcial",
+        "otras_rentas_anuales": 0,
+        "datos_parcial": {
+          "porcentaje_reduccion_jornada": 33.0,
+          "contrato_relevo": true,
+          "salario_compatible": 1560.48,
+          "antiguedad_empresa_anios": 9.0,
+          "base_cotizacion_relevista_pct": 68.0,
+          "mantenimiento_relevo_meses": 24
+        }
+      },
+      "esperado": {
+        "porcentaje_aplicado": 100.0,
+        "porcentaje_anticipada": 84.0,
+        "pension_final": 858.26,
+        "observaciones": "Jubilación parcial 60% con relevo y reducción por anticipación",
+        "espera_error": false
+      },
+      "activo": true
+    },
+    {
+      "nombre": "JP_007_ERROR_Porcentaje_Jornada_Invalido",
+      "descripcion": "CASO ERROR: Porcentaje de jornada fuera de límites",
+      "entrada": {
+        "fecha_nacimiento": "1961-07-15",
+        "fecha_jubilacion_deseada": "2024-07-15",
+        "sexo": "M",
+        "carencia_generica": 14600,
+        "carencia_especifica": 8030,
+        "base_reguladora": 2700.00,
+        "tipo_jubilacion": "parcial",
+        "otras_rentas_anuales": 0,
+        "datos_parcial": {
+          "porcentaje_reduccion_jornada": 80.0,
+          "contrato_relevo": false,
+          "salario_compatible": 540.00,
+          "antiguedad_empresa_anios": 6.5
+        }
+      },
+      "esperado": {
+        "porcentaje_aplicado": 0.0,
+        "porcentaje_anticipada": 0.0,
+        "pension_final": 0.0,
+        "observaciones": "Error esperado: porcentaje de reducción inválido (80% > 75%)",
+        "espera_error": true
+      },
+      "activo": true
+    },
+    {
+      "nombre": "JP_008_ERROR_Antiguedad_Insuficiente",
+      "descripcion": "CASO ERROR: Antigüedad insuficiente en la empresa con relevo",
+      "entrada": {
+        "fecha_nacimiento": "1962-04-10", 
+        "fecha_jubilacion_deseada": "2024-04-10",
+        "sexo": "F",
+        "carencia_generica": 16060,
+        "carencia_especifica": 9490,
+        "base_reguladora": 2950.25,
+        "tipo_jubilacion": "parcial",
+        "otras_rentas_anuales": 0,
+        "datos_parcial": {
+          "porcentaje_reduccion_jornada": 50.0,
+          "contrato_relevo": true,
+          "salario_compatible": 1475.13,
+          "antiguedad_empresa_anios": 4.0,
+          "base_cotizacion_relevista_pct": 70.0,
+          "mantenimiento_relevo_meses": 24
+        }
+      },
+      "esperado": {
+        "porcentaje_aplicado": 0.0,
+        "porcentaje_anticipada": 0.0,
+        "pension_final": 0.0,
+        "observaciones": "Error esperado: antigüedad insuficiente (4 años < 6 años)",
+        "espera_error": true
+      },
+      "activo": true
+    }
+  ]
+}

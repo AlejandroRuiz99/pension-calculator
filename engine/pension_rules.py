@@ -122,7 +122,7 @@ class PensionRulesEngine:
         """Calcular la pensión según el tipo de jubilación"""
         try:
             # 1. Calcular porcentaje base según años cotizados
-            porcentaje_base = self._calcular_porcentaje_base(solicitud.carencia_generica)
+            porcentaje_base = self._calcular_porcentaje_base(solicitud.carencia_generica, solicitud.fecha_jubilacion_deseada.year)
             
             # 2. Calcular pensión teórica
             pension_teorica = solicitud.base_reguladora * Decimal(porcentaje_base / 100)
@@ -158,7 +158,7 @@ class PensionRulesEngine:
             logger.error(f"Error en cálculo: {str(e)}")
             raise
     
-    def _calcular_porcentaje_base(self, carencia_generica_dias: int) -> float:
+    def _calcular_porcentaje_base(self, carencia_generica_dias: int, ano_jubilacion: int) -> float:
         """
         Calcular porcentaje según años cotizados
         Aplica reglas transitorias o definitivas según fecha
@@ -170,8 +170,7 @@ class PensionRulesEngine:
         config_porcentajes = self.config.get_porcentajes_pension()
         
         # Determinar si aplicar regla transitoria o definitiva
-        fecha_actual = date.today()
-        usar_definitiva = fecha_actual.year >= 2027
+        usar_definitiva = ano_jubilacion >= 2027
         
         if usar_definitiva:
             # Regla definitiva (2027 en adelante)
@@ -180,7 +179,7 @@ class PensionRulesEngine:
         else:
             # Regla transitoria (2023-2026)
             regla = config_porcentajes['transitoria_2023_2026']
-            self.reglas_aplicadas.append(f"R100-TRA: Aplicando porcentajes transitorios ({fecha_actual.year})")
+            self.reglas_aplicadas.append(f"R100-TRA: Aplicando porcentajes transitorios ({ano_jubilacion})")
         
         # Calcular porcentaje
         if años_cotizados < 15:

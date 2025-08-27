@@ -4,6 +4,7 @@ Contiene las reglas de validación para anticipada involuntaria y voluntaria
 """
 
 from typing import List
+from decimal import Decimal
 from models.pension_models import SolicitudPension, ErrorValidacion, TipoJubilacion
 from config.config_manager import ConfigManager
 
@@ -99,8 +100,54 @@ class ValidationAnticipada:
         else:
             self.reglas_aplicadas.append(f"R030: Anticipación válida ({anticipacion_anos:.1f} años ≤ 2 años)")
         
+        # R032: La pensión resultante debe superar la mínima ordinaria (14 pagas)
+        try:
+            # Calcular meses de anticipación usando relativedelta para mayor precisión
+            from dateutil.relativedelta import relativedelta
+            anos_cotizados = self._dias_a_anos(solicitud.carencia_generica)
+            edad_ordinaria_anos = self._obtener_edad_ordinaria(ano_jubilacion, anos_cotizados, {})
+            
+            # Convertir edad ordinaria a años y meses
+            anos_completos = int(edad_ordinaria_anos)
+            meses_adicionales = int((edad_ordinaria_anos - anos_completos) * 12)
+            
+            # Fecha teórica de jubilación ordinaria
+            fecha_jubilacion_ordinaria = solicitud.fecha_nacimiento + relativedelta(years=anos_completos, months=meses_adicionales)
+            
+            # Calcular diferencia en meses
+            if fecha_jubilacion_ordinaria > solicitud.fecha_jubilacion_deseada:
+                diferencia = relativedelta(fecha_jubilacion_ordinaria, solicitud.fecha_jubilacion_deseada)
+                meses_anticipacion = diferencia.years * 12 + diferencia.months
+                if diferencia.days > 0:
+                    meses_anticipacion += 1
+            else:
+                meses_anticipacion = 0
+            
+            meses_anticipacion = max(0, meses_anticipacion)
+            porcentaje_base = self._calcular_porcentaje_base(anos_cotizados, ano_jubilacion)
+            pension_teorica = solicitud.base_reguladora * Decimal(porcentaje_base / 100)
+            coef_mes = self.config.get_coeficiente_reductor_config('voluntaria', anos_cotizados)
+            if coef_mes:
+                candidatos = [Decimal(str(v)) for (m, v) in coef_mes.items() if m <= meses_anticipacion]
+                reduccion = (max(candidatos) if candidatos else Decimal(str(list(coef_mes.values())[0])))
+            else:
+                reduccion = Decimal('0')
+            pension_voluntaria = pension_teorica * Decimal((100 - float(reduccion)) / 100)
+            topes = self.config.get_topes_pensiones(ano_jubilacion)
+            minima_mensual = Decimal(str(topes['pensiones_minimas']['con_65_mas' if edad_ordinaria >= 65 else 'con_menos_65'])) / 14
+            if pension_voluntaria <= minima_mensual:
+                errores.append(ErrorValidacion(
+                    codigo="E032",
+                    mensaje="La pensión anticipada voluntaria no supera la mínima ordinaria (R032)",
+                    regla_aplicada="R032"
+                ))
+            else:
+                self.reglas_aplicadas.append("R032: Pensión supera mínima ordinaria")
+        except Exception:
+            pass
+
         # ELIMINADA: validación de penalización_aplicable (simplificado)
-        
+
         return errores
     
     def _obtener_edad_ordinaria(self, ano_jubilacion: int, anos_cotizados: float, config_edades: dict) -> float:
@@ -142,3 +189,29 @@ class ValidationAnticipada:
     def _dias_a_anos(self, dias: int) -> float:
         """Convertir días cotizados a años (365 días exactos)"""
         return dias / 365.0 
+
+    def _calcular_porcentaje_base(self, años_cotizados: float, ano_jubilacion: int) -> float:
+        """Calcular porcentaje base (R100) en validación según año de jubilación"""
+        meses_cotizados = int(años_cotizados * 12)
+        config_porcentajes = self.config.get_porcentajes_pension()
+        usar_definitiva = ano_jubilacion >= 2027
+        regla = config_porcentajes['definitiva_2027'] if usar_definitiva else config_porcentajes['transitoria_2023_2026']
+        if años_cotizados < 15:
+            return 0.0
+        porcentaje = regla['base']
+        meses_adicionales = meses_cotizados - (15 * 12)
+        if usar_definitiva:
+            if meses_adicionales > 0:
+                meses_primera = min(meses_adicionales, 248)
+                porcentaje += meses_primera * regla['incremento_primeros_248_meses']
+                if meses_adicionales > 248:
+                    meses_segunda = min(meses_adicionales - 248, 16)
+                    porcentaje += meses_segunda * regla['incremento_ultimos_16_meses']
+        else:
+            if meses_adicionales > 0:
+                meses_primera = min(meses_adicionales, 49)
+                porcentaje += meses_primera * regla['incremento_meses_1_49']
+                if meses_adicionales > 49:
+                    meses_segunda = min(meses_adicionales - 49, 258 - 49)
+                    porcentaje += meses_segunda * regla['incremento_meses_50_258']
+        return min(porcentaje, regla['maximo'])

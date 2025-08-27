@@ -5,22 +5,22 @@ edades_por_año:
   2024:
     edad_ordinaria_max: 66  # años y 6 meses
     edad_ordinaria_reducida: 65
-    cotizacion_para_reduccion: 38  # años y 3 meses
+    cotizacion_para_reduccion: 38.25  # 38 años y 3 meses
     
   2025:
     edad_ordinaria_max: 66  # años y 8 meses  
     edad_ordinaria_reducida: 65
-    cotizacion_para_reduccion: 38  # años y 3 meses
+    cotizacion_para_reduccion: 38.25  # 38 años y 3 meses
     
   2026:
     edad_ordinaria_max: 66  # años y 10 meses
     edad_ordinaria_reducida: 65
-    cotizacion_para_reduccion: 38  # años y 3 meses
+    cotizacion_para_reduccion: 38.25  # 38 años y 3 meses
     
   2027_en_adelante:
     edad_ordinaria_max: 67
     edad_ordinaria_reducida: 65
-    cotizacion_para_reduccion: 38  # años y 6 meses
+    cotizacion_para_reduccion: 38.5  # 38 años y 6 meses
 
 # Límites de anticipación por tipo de jubilación
 limites_anticipacion:

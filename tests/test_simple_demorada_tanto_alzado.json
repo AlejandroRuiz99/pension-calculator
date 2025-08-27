@@ -1,0 +1,16 @@
+{
+  "entrada": {
+    "fecha_nacimiento": "1962-05-16",
+    "fecha_jubilacion_deseada": "2028-05-16",
+    "sexo": "M",
+    "carencia_generica": 17805,
+    "carencia_especifica": 5480,
+    "base_reguladora": 3409.43,
+    "tipo_jubilacion": "demorada",
+    "otras_rentas_anuales": 0,
+    "datos_demorada": {
+      "meses_retraso": 12,
+      "opcion_incremento": "tanto_alzado"
+    }
+  }
+}

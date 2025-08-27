@@ -146,9 +146,12 @@ class ConfigManager:
         if año >= 2027:
             config_año = edades_config['edades_por_año']['2027_en_adelante']
         else:
+            # Claves del YAML son strings ("2024", "2025", "2026")
+            key = str(año)
+            fallback_key = '2025'
             config_año = edades_config['edades_por_año'].get(
-                año, 
-                edades_config['edades_por_año'][2025]
+                key,
+                edades_config['edades_por_año'][fallback_key]
             )
         
         if años_cotizados >= config_año['cotizacion_para_reduccion']:

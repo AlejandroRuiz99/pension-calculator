@@ -1,0 +1,18 @@
+{
+  "entrada": {
+    "fecha_nacimiento": "1962-03-01",
+    "fecha_jubilacion_deseada": "2024-03-01",
+    "sexo": "M",
+    "carencia_generica": 17921,
+    "carencia_especifica": 5480,
+    "base_reguladora": 1853.87,
+    "tipo_jubilacion": "parcial",
+    "otras_rentas_anuales": 0,
+    "datos_parcial": {
+      "porcentaje_reduccion_jornada": 50.0,
+      "contrato_relevo": false,
+      "salario_compatible": 926.94,
+      "antiguedad_empresa_anios": 10.0
+    }
+  }
+}

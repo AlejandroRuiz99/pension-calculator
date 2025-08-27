@@ -42,6 +42,9 @@ class DatosParcial(BaseModel):
     porcentaje_reduccion_jornada: float = Field(..., ge=25, le=75, description="Porcentaje de reducción de jornada")
     contrato_relevo: bool = Field(False, description="Si existe contrato de relevo")
     salario_compatible: Optional[float] = Field(None, ge=0, description="Salario compatible durante jubilación parcial")
+    antiguedad_empresa_anios: Optional[float] = Field(None, ge=0, description="Antigüedad en la empresa en años")
+    base_cotizacion_relevista_pct: Optional[float] = Field(None, ge=0, le=100, description="% de la base del relevista respecto a la media del parcial (mín. 65%)")
+    mantenimiento_relevo_meses: Optional[int] = Field(None, ge=0, description="Meses de mantenimiento del contrato de relevo (mín. 24)")
 
 
 class DatosDemorada(BaseModel):

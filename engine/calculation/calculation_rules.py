@@ -143,22 +143,23 @@ class CalculationRules(ABC):
             coeficientes_mes = self.config.get_coeficiente_reductor_config(tipo_anticipada, anos_cotizados)
             print(f"   📊 Coeficientes disponibles: {list(coeficientes_mes.keys())}")
             
-            # Buscar el coeficiente exacto para los meses de anticipación
-            if meses_anticipacion in coeficientes_mes:
-                reduccion_total = Decimal(str(coeficientes_mes[meses_anticipacion]))
-                print(f"   ✅ Coeficiente exacto encontrado: {meses_anticipacion} meses = {reduccion_total}%")
-            else:
-                # Si no existe el valor exacto, usar el máximo disponible o 0
-                max_meses = max(coeficientes_mes.keys()) if coeficientes_mes else 0
-                print(f"   ⚠️  No hay coeficiente exacto para {meses_anticipacion} meses")
-                print(f"   📝 Máximo disponible: {max_meses} meses")
-                
-                if meses_anticipacion > max_meses:
-                    reduccion_total = Decimal(str(coeficientes_mes[max_meses])) if max_meses > 0 else Decimal('0')
-                    print(f"   🔄 Usando máximo: {max_meses} meses = {reduccion_total}%")
+            # Seleccionar coeficiente de forma monótona: la reducción no puede disminuir al aumentar meses
+            disponible = sorted(coeficientes_mes.items()) if coeficientes_mes else []
+            reduccion_total = Decimal('0')
+            if disponible:
+                # Si existe exacto, se tomará al computar el máximo <= meses_anticipacion
+                candidatos = [Decimal(str(v)) for (m, v) in disponible if m <= meses_anticipacion]
+                if not candidatos:
+                    # Si no hay meses menores o iguales, usar el mínimo mes disponible
+                    primer_mes, val = disponible[0]
+                    reduccion_total = Decimal(str(val))
+                    print(f"   🔄 Usando coeficiente del primer mes disponible ({primer_mes}): {reduccion_total}%")
                 else:
-                    reduccion_total = Decimal('0')
-                    print(f"   🔄 Usando 0% por defecto")
+                    reduccion_total = max(candidatos)
+                    print(f"   ✅ Coeficiente aplicado (monótono) para {meses_anticipacion} meses = {reduccion_total}%")
+            else:
+                print(f"   ⚠️  No hay coeficientes disponibles en configuración; usando 0%")
+                reduccion_total = Decimal('0')
                     
             # Aplicar reducción
             porcentaje_final = max(0, 100 - float(reduccion_total))
@@ -213,20 +214,13 @@ class CalculationRules(ABC):
         año_jubilacion = solicitud.fecha_jubilacion_deseada.year
         config_topes = self.config.get_topes_pensiones(año_jubilacion)
         incremento_anual = config_topes['demora']['incremento_anual']
-        incremento_44_5_anos = config_topes['demora']['incremento_44_5_años']
         
         # Calcular incremento base (4% por año)
         anos_demora = meses_demora / 12.0
         incremento_base = anos_demora * incremento_anual
         
-        # Incremento adicional si tenía 44.5+ años cotizados a edad ordinaria
-        incremento_adicional = 0.0
-        if anos_cotizados >= 44.5:
-            incremento_adicional = incremento_44_5_anos
-            self.reglas_aplicadas.append(f"R102-ADD: Incremento adicional por 44.5+ años cotizados: +{incremento_adicional}%")
-        
-        # Incremento total
-        incremento_total = incremento_base + incremento_adicional
+        # En 2025 no existe un +10% adicional reglado; solo 4% por año o opción de tanto alzado/mixto
+        incremento_total = incremento_base
         porcentaje_final = 100 + incremento_total
         
         pension_incrementada = pension_base * Decimal(porcentaje_final / 100)

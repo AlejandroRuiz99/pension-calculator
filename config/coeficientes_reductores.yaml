@@ -2,6 +2,13 @@
 # Define las reglas para calcular los porcentajes según tipo de jubilación
 
 porcentajes_aplicables:
+  metadata:
+    anio: 2025
+    fuentes_oficiales:
+      - "Ley 21/2021 (BOE) - Coeficientes mensuales"
+      - "LGSS Arts. 207 y 208 (BOE consolidado)"
+      - "Portal Seguridad Social – Fichas 'Jubilación anticipada'"
+
 
   # Reglas para jubilación ordinaria
   jubilacion_ordinaria:
@@ -26,6 +33,7 @@ porcentajes_aplicables:
 
   # Reglas para jubilación anticipada voluntaria
   jubilacion_anticipada_voluntaria:
+    aplicar_reductor_sobre_tope: true
     # Requisitos mínimos para acceder
     requisitos:
       edad_minima: 2  # 2 años antes de la edad legal
@@ -159,6 +167,7 @@ porcentajes_aplicables:
 
   # Reglas para jubilación anticipada involuntaria (por causas no imputables al trabajador)
   jubilacion_anticipada_involuntaria:
+    aplicar_reductor_sobre_tope: true
     # Requisitos mínimos para acceder
     requisitos:
       edad_minima: 4  # 4 años antes de la edad legal
