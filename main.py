@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 import uvicorn
 from typing import Dict, Any
 import logging
+import os
 
 from models.pension_models import SolicitudPension, RespuestaSimulacion
 from engine.pension_rules import PensionRulesEngine
@@ -18,9 +19,22 @@ from config.config_manager import config_manager
 
 print("📦 Módulos importados correctamente")
 
-# Configurar logging
-logging.basicConfig(level=logging.INFO)
+# Configuración de entorno
+ENVIRONMENT = os.getenv("ENVIRONMENT", "development")
+DEBUG = os.getenv("DEBUG", "true").lower() == "true"
+PORT = int(os.getenv("PORT", 8000))
+
+# Configurar logging según entorno
+log_level = logging.DEBUG if DEBUG else logging.INFO
+logging.basicConfig(
+    level=log_level,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
 logger = logging.getLogger(__name__)
+
+logger.info(f"Iniciando en modo: {ENVIRONMENT}")
+logger.info(f"Debug habilitado: {DEBUG}")
+logger.info(f"Puerto: {PORT}")
 
 # Crear la aplicación FastAPI
 app = FastAPI(
@@ -50,12 +64,23 @@ app = FastAPI(
     }
 )
 
-# Configurar CORS
+# Configurar CORS según entorno
+if ENVIRONMENT == "production":
+    # En producción, especificar dominios concretos
+    allowed_origins = [
+        "https://tu-dominio.com",
+        "https://www.tu-dominio.com", 
+        "https://tu-app.herokuapp.com"
+    ]
+else:
+    # En desarrollo, permitir todos los orígenes
+    allowed_origins = ["*"]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # En producción, especificar dominios concretos
+    allow_origins=allowed_origins,
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
 
@@ -83,10 +108,191 @@ async def root():
 
 @app.get("/health", tags=["General"])
 async def health_check():
-    """Endpoint para verificación de salud del servicio"""
-    return {"status": "healthy", "service": "pension-calculator"}
+    """
+    **Verificación de salud del servicio**
+    
+    Endpoint para verificar que la API está funcionando correctamente.
+    Útil para sistemas de monitoreo y balanceadores de carga.
+    
+    **Respuesta:**
+    - `status`: Estado del servicio (healthy/unhealthy)
+    - `service`: Nombre del servicio
+    - `timestamp`: Marca de tiempo de la respuesta
+    """
+    from datetime import datetime
+    return {
+        "status": "healthy", 
+        "service": "pension-calculator",
+        "timestamp": datetime.now().isoformat(),
+        "version": "1.0.0"
+    }
 
-@app.post("/simular-pension", response_model=RespuestaSimulacion, tags=["Simulación"])
+@app.get("/info/tipos-jubilacion", tags=["Información"])
+async def obtener_tipos_jubilacion():
+    """
+    **Obtener tipos de jubilación disponibles**
+    
+    Devuelve la lista completa de tipos de jubilación soportados
+    por el sistema con sus características principales.
+    
+    **Respuesta:**
+    - Lista de tipos de jubilación con descripción y requisitos básicos
+    """
+    return {
+        "tipos_jubilacion": [
+            {
+                "tipo": "ordinaria",
+                "nombre": "Jubilación Ordinaria",
+                "descripcion": "Jubilación a la edad legal reglamentaria",
+                "edad_minima": "65-67 años (según año y cotización)",
+                "requisitos": ["15 años cotizados", "2 años en últimos 15"]
+            },
+            {
+                "tipo": "anticipada_involuntaria", 
+                "nombre": "Jubilación Anticipada Involuntaria",
+                "descripcion": "Por cese involuntario en el trabajo",
+                "edad_minima": "61 años (hasta 4 años antes)",
+                "requisitos": ["33 años cotizados", "6 años en últimos 15", "Cese involuntario"]
+            },
+            {
+                "tipo": "anticipada_voluntaria",
+                "nombre": "Jubilación Anticipada Voluntaria", 
+                "descripcion": "Por decisión voluntaria del trabajador",
+                "edad_minima": "63 años (hasta 2 años antes)",
+                "requisitos": ["35 años cotizados", "Pensión > mínima ordinaria"]
+            },
+            {
+                "tipo": "parcial",
+                "nombre": "Jubilación Parcial",
+                "descripcion": "Compatibiliza pensión con trabajo a tiempo parcial",
+                "edad_minima": "62 años (con relevo)",
+                "requisitos": ["33 años cotizados", "6 años en empresa", "Reducción 25-75%"]
+            },
+            {
+                "tipo": "demorada",
+                "nombre": "Jubilación Demorada",
+                "descripcion": "Posterior a la edad ordinaria con incrementos",
+                "edad_minima": "Posterior a edad ordinaria",
+                "requisitos": ["Requisitos cumplidos en edad ordinaria", "Incremento 4% anual"]
+            }
+        ]
+    }
+
+@app.get("/info/requisitos/{tipo_jubilacion}", tags=["Información"])
+async def obtener_requisitos_tipo(tipo_jubilacion: str):
+    """
+    **Obtener requisitos específicos por tipo de jubilación**
+    
+    Devuelve los requisitos detallados para un tipo específico de jubilación.
+    
+    **Parámetros:**
+    - `tipo_jubilacion`: Tipo de jubilación (ordinaria, anticipada_voluntaria, etc.)
+    
+    **Respuesta:**
+    - Requisitos específicos del tipo de jubilación solicitado
+    """
+    requisitos_por_tipo = {
+        "ordinaria": {
+            "carencia_generica": "15 años mínimo",
+            "carencia_especifica": "2 años en últimos 15",
+            "edad": "65-67 años según año y cotización",
+            "observaciones": "Edad reglamentaria variable según transición 2013-2027"
+        },
+        "anticipada_involuntaria": {
+            "carencia_generica": "33 años mínimo", 
+            "carencia_especifica": "6 años en últimos 15",
+            "edad": "61 años mínimo (máximo 4 años antes)",
+            "cese_involuntario": "Requerido",
+            "observaciones": "Coeficientes reductores más favorables"
+        },
+        "anticipada_voluntaria": {
+            "carencia_generica": "35 años mínimo",
+            "carencia_especifica": "2 años en últimos 15", 
+            "edad": "63 años mínimo (máximo 2 años antes)",
+            "pension_minima": "Debe superar mínima ordinaria",
+            "observaciones": "Coeficientes reductores menos favorables"
+        },
+        "parcial": {
+            "carencia_generica": "33 años mínimo",
+            "carencia_especifica": "2 años en últimos 15",
+            "edad": "62 años con relevo, ordinaria sin relevo",
+            "antiguedad_empresa": "6 años mínimo",
+            "reduccion_jornada": "25%-75%",
+            "observaciones": "Requiere contrato de relevo para anticipación"
+        },
+        "demorada": {
+            "carencia_generica": "Requisitos cumplidos en edad ordinaria",
+            "carencia_especifica": "2 años en últimos 15",
+            "edad": "Superior a edad ordinaria",
+            "observaciones": "Incremento 4% anual, opción tanto alzado"
+        }
+    }
+    
+    if tipo_jubilacion not in requisitos_por_tipo:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Tipo de jubilación '{tipo_jubilacion}' no encontrado"
+        )
+    
+    return {
+        "tipo": tipo_jubilacion,
+        "requisitos": requisitos_por_tipo[tipo_jubilacion]
+    }
+
+@app.post(
+    "/simular-pension", 
+    response_model=RespuestaSimulacion, 
+    tags=["Simulación"],
+    summary="Simular cálculo de pensión de jubilación",
+    responses={
+        200: {
+            "description": "Simulación completada exitosamente",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "validacion": {
+                            "es_valido": True,
+                            "errores": [],
+                            "advertencias": []
+                        },
+                        "calculo": {
+                            "porcentaje_anos_cotizados": 100.0,
+                            "porcentaje_anticipacion_demora": 88.0,
+                            "pension_antes_topes": 1631.41,
+                            "pension_minima_aplicable": 868.07,
+                            "pension_maxima_aplicable": 3467.60,
+                            "complemento_minimos": 0,
+                            "pension_final": 1631.41
+                        },
+                        "edad_jubilacion_anos": 63.04,
+                        "anos_cotizados": 49.1,
+                        "reglas_aplicadas": [
+                            "R001: Carencia genérica válida (49.1 años ≥ 15 años)",
+                            "R100: 49.1 años = 100.00%",
+                            "R101: Coeficientes reductores voluntaria: 24 meses = -12.00%"
+                        ],
+                        "observaciones": ["Todos los requisitos se cumplen correctamente"],
+                        "fecha_calculo": "2025-08-26",
+                        "version_sistema": "1.0.0"
+                    }
+                }
+            }
+        },
+        400: {
+            "description": "Error de validación en los datos de entrada",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "detail": "Validation error: campo requerido"
+                    }
+                }
+            }
+        },
+        500: {
+            "description": "Error interno del servidor"
+        }
+    }
+)
 async def simular_pension(
     solicitud: SolicitudPension,
     engine: PensionRulesEngine = Depends(get_pension_engine)
@@ -323,10 +529,12 @@ async def general_exception_handler(request, exc):
     )
 
 if __name__ == "__main__":
+    # Configuración según entorno
     uvicorn.run(
         "main:app",
         host="0.0.0.0",
-        port=8000,
-        reload=True,
-        log_level="info"
+        port=PORT,
+        reload=DEBUG,
+        log_level="debug" if DEBUG else "info",
+        access_log=DEBUG
     ) 

@@ -1,0 +1,29 @@
+{
+  "name": "Simulador de Pensiones España",
+  "description": "API para el cálculo de pensiones de jubilación en España basada en la normativa oficial",
+  "repository": "https://github.com/tu-usuario/pension-calculator",
+  "logo": "https://cdn.example.com/logo.png",
+  "keywords": ["pensiones", "jubilacion", "españa", "seguridad-social", "api"],
+  "success_url": "/docs",
+  "env": {
+    "ENVIRONMENT": {
+      "description": "Entorno de ejecución",
+      "value": "production"
+    },
+    "DEBUG": {
+      "description": "Modo debug",
+      "value": "false"
+    }
+  },
+  "formation": {
+    "web": {
+      "quantity": 1,
+      "size": "eco"
+    }
+  },
+  "buildpacks": [
+    {
+      "url": "heroku/python"
+    }
+  ]
+}
