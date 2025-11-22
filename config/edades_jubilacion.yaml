@@ -1,29 +1,27 @@
-# Edades de jubilación por año según normativa oficial
-# Basado en Disposición Transitoria 7ª LGSS
-
+# Edades de jubilación por año según Disposición Transitoria 7ª LGSS
 edades_por_año:
   2024:
-    edad_ordinaria_max: 66  # años y 6 meses
+    edad_ordinaria_max: 66.5     # 66 años y 6 meses
     edad_ordinaria_reducida: 65
-    cotizacion_para_reduccion: 38.25  # 38 años y 3 meses
-    
+    cotizacion_para_reduccion: 38.0   # 38 años exactos
+
   2025:
-    edad_ordinaria_max: 66  # años y 8 meses  
+    edad_ordinaria_max: 66.666   # 66 años y 8 meses
     edad_ordinaria_reducida: 65
     cotizacion_para_reduccion: 38.25  # 38 años y 3 meses
-    
+
   2026:
-    edad_ordinaria_max: 66  # años y 10 meses
+    edad_ordinaria_max: 66.833   # 66 años y 10 meses
     edad_ordinaria_reducida: 65
     cotizacion_para_reduccion: 38.25  # 38 años y 3 meses
-    
+
   2027_en_adelante:
     edad_ordinaria_max: 67
     edad_ordinaria_reducida: 65
-    cotizacion_para_reduccion: 38.5  # 38 años y 6 meses
+    cotizacion_para_reduccion: 38.5   # 38 años y 6 meses
 
 # Límites de anticipación por tipo de jubilación
 limites_anticipacion:
-  involuntaria: 48  # meses (4 años)
-  voluntaria: 24   # meses (2 años)
-  parcial_con_relevo: 36  # meses (3 años) 
+  involuntaria: 48   # meses (4 años)
+  voluntaria: 24     # meses (2 años)
+  parcial_con_relevo: 36  # meses (3 años)
